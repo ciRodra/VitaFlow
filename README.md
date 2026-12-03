@@ -94,6 +94,29 @@ VitaFlow/
 
 **Pré-requisitos:** Node.js 18 ou superior e Git.
 
+### Início rápido no Windows (um clique)
+
+Depois de clonar o repositório (passo 1), dê dois cliques nos arquivos da pasta principal:
+
+| Arquivo | O que faz |
+|---|---|
+| `iniciar-demo.bat` | Instala o que faltar, prepara o banco, cria os dados de demonstração, liga a API e o aplicativo e abre o app em uma janela no formato de celular |
+| `resetar-dados.bat` | Volta os dados de demonstração ao estado inicial, sem desligar nada (depois, atualize o app com F5) |
+| `parar-demo.bat` | Desliga a API e o aplicativo |
+
+Na primeira vez, o `iniciar-demo.bat` precisa de internet para instalar os pacotes. As janelas "VitaFlow API" e "VitaFlow App" devem ficar abertas enquanto o aplicativo estiver em uso. Em outros sistemas, ou para rodar passo a passo, siga as etapas abaixo.
+
+### Acesso de demonstração
+
+O protótipo não tem autenticação real: existe apenas uma conta fictícia de demonstração.
+
+| Campo | Valor |
+|---|---|
+| E-mail | `ana.demo@vitaflow.app` |
+| Senha | qualquer valor (não é verificada nesta versão) |
+
+Também é possível entrar direto pelo botão **Usar conta de demonstração**, sem digitar nada.
+
 ### 1. Clonar o repositório
 
 ```bash
@@ -136,7 +159,7 @@ npm install
 npx expo start --web
 ```
 
-O aplicativo abre no navegador em `http://localhost:8081`. Na tela de login, use o botão **Usar conta de demonstração**.
+O aplicativo abre no navegador em `http://localhost:8081`. Para entrar, veja [Acesso de demonstração](#acesso-de-demonstração).
 
 Para testar no celular com o Expo Go, troque `localhost` pelo IP do computador em `mobile/src/services/api.js`. Se a API não estiver rodando, o aplicativo avisa e mostra dados de demonstração, sem salvar registros.
 
