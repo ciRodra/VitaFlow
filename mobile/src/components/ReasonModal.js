@@ -18,6 +18,10 @@ export default function ReasonModal({ visible, task, onClose, onConfirm }) {
   const [reason, setReason] = useState(null);
   const [note, setNote] = useState('');
 
+  // "Outro motivo" pede que a pessoa escreva qual foi; os demais aceitam um comentário opcional.
+  const isOther = reason === 'OTHER';
+  const canSave = !!reason && (!isOther || note.trim().length > 0);
+
   // Sempre começa sem motivo escolhido: o app nunca presume o motivo.
   useEffect(() => {
     if (visible) {
@@ -44,33 +48,58 @@ export default function ReasonModal({ visible, task, onClose, onConfirm }) {
             {REASONS.map((item) => {
               const selected = item.code === reason;
               return (
-                <Pressable
-                  key={item.code}
-                  onPress={() => setReason(item.code)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                  style={[styles.option, selected && styles.optionSelected]}
-                >
-                  <View style={[styles.radio, selected && styles.radioSelected]}>
-                    {selected && <View style={styles.radioDot} />}
-                  </View>
-                  <Text style={styles.optionText}>{item.label}</Text>
-                </Pressable>
+                <View key={item.code} style={styles.optionGroup}>
+                  <Pressable
+                    onPress={() => setReason(item.code)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: selected }}
+                    style={[styles.option, selected && styles.optionSelected]}
+                  >
+                    <View style={[styles.radio, selected && styles.radioSelected]}>
+                      {selected && <View style={styles.radioDot} />}
+                    </View>
+                    <Text style={styles.optionText}>{item.label}</Text>
+                  </Pressable>
+
+                  {selected && item.code === 'OTHER' && (
+                    <View style={styles.otherBox}>
+                      <Text style={styles.label}>Qual foi o motivo?</Text>
+                      <TextInput
+                        value={note}
+                        onChangeText={setNote}
+                        placeholder="Escreva com suas palavras."
+                        placeholderTextColor={colors.muted}
+                        multiline
+                        autoFocus
+                        maxLength={200}
+                        accessibilityLabel="Qual foi o motivo? Campo obrigatório"
+                        style={styles.input}
+                      />
+                      {note.trim().length === 0 && (
+                        <Text style={styles.hint}>Escreva o motivo para poder salvar.</Text>
+                      )}
+                    </View>
+                  )}
+                </View>
               );
             })}
           </View>
 
-          <Text style={styles.label}>Comentário (opcional)</Text>
-          <TextInput
-            value={note}
-            onChangeText={setNote}
-            placeholder="Se quiser, conte o que aconteceu."
-            placeholderTextColor={colors.muted}
-            multiline
-            maxLength={200}
-            accessibilityLabel="Comentário opcional"
-            style={styles.input}
-          />
+          {!isOther && (
+            <>
+              <Text style={styles.label}>Comentário (opcional)</Text>
+              <TextInput
+                value={note}
+                onChangeText={setNote}
+                placeholder="Se quiser, conte o que aconteceu."
+                placeholderTextColor={colors.muted}
+                multiline
+                maxLength={200}
+                accessibilityLabel="Comentário opcional"
+                style={styles.input}
+              />
+            </>
+          )}
 
           <Text style={styles.notice}>
             Este registro é uma declaração sua. Não é uma avaliação médica.
@@ -81,11 +110,11 @@ export default function ReasonModal({ visible, task, onClose, onConfirm }) {
               <Text style={styles.cancelText}>Cancelar</Text>
             </Pressable>
             <Pressable
-              onPress={() => reason && onConfirm(task.id, reason, note.trim() || null)}
-              disabled={!reason}
+              onPress={() => canSave && onConfirm(task.id, reason, note.trim() || null)}
+              disabled={!canSave}
               accessibilityRole="button"
-              accessibilityState={{ disabled: !reason }}
-              style={[styles.button, styles.save, !reason && styles.saveDisabled]}
+              accessibilityState={{ disabled: !canSave }}
+              style={[styles.button, styles.save, !canSave && styles.saveDisabled]}
             >
               <Text style={styles.saveText}>Salvar registro</Text>
             </Pressable>
@@ -111,6 +140,9 @@ const styles = StyleSheet.create({
   },
   sheetContent: { gap: 12, padding: 20, paddingBottom: 28 },
   label: { fontSize: 13, fontWeight: '600', color: colors.text },
+  optionGroup: { gap: 8 },
+  otherBox: { gap: 6, paddingLeft: 12, borderLeftWidth: 3, borderLeftColor: colors.lime },
+  hint: { fontSize: 12, color: colors.muted },
   input: {
     minHeight: 72,
     padding: 12,
