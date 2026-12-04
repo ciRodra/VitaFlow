@@ -55,6 +55,11 @@ router.put('/:id/record', async (req, res) => {
     const task = await buscarTarefa(req.params.id);
     if (!task) return res.status(404).json({ error: 'Tarefa não encontrada.' });
 
+    // "Não consegui obter o medicamento" só vale para tarefas de medicamento.
+    if (status === 'NOT_DONE' && reason === 'NO_MEDICATION' && task.careItem.type !== 'MEDICATION') {
+      return res.status(400).json({ error: 'O motivo NO_MEDICATION só se aplica a medicamentos.' });
+    }
+
     const data = {
       status,
       reason: status === 'NOT_DONE' ? reason : null,

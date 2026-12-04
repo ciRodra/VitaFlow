@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "seed": "node prisma/seed.js"
+    "seed": "node prisma/seed.js",
+    "seed:banca": "node prisma/seed.js --banca"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

@@ -1,6 +1,9 @@
 // Popula o banco com a demonstração do VitaFlow. Todos os dados são fictícios.
 // Rodar de dentro da pasta api/:  npm run seed
 // Rode de novo no dia da apresentação: as datas são calculadas a partir de "hoje".
+// Modo banca:  npm run seed:banca
+//   Os horários do dia passam a ser a partir de ~1 hora depois de agora, de 30 em 30 min,
+//   para que todas as tarefas de hoje estejam livres para registro na demonstração ao vivo.
 require('dotenv').config();
 
 const prisma = require('../src/lib/prisma');
@@ -44,7 +47,28 @@ const ITENS = [
   },
 ];
 
+const MODO_BANCA = process.argv.includes('--banca');
+
+// Horários do modo banca: primeiro horário = agora + 1h, arredondado para a próxima meia hora.
+function horariosBanca(qtd) {
+  const agora = new Date();
+  let inicio = agora.getHours() * 60 + agora.getMinutes() + 60;
+  inicio = Math.ceil(inicio / 30) * 30;
+  const ultimoPermitido = 23 * 60 + 30;
+  if (inicio + (qtd - 1) * 30 > ultimoPermitido) inicio = ultimoPermitido - (qtd - 1) * 30;
+  return Array.from({ length: qtd }, (_, i) => {
+    const min = inicio + i * 30;
+    return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+  });
+}
+
 async function main() {
+  if (MODO_BANCA) {
+    const horarios = horariosBanca(ITENS.length);
+    ITENS.forEach((item, i) => (item.scheduleTimes = [horarios[i]]));
+    console.log(`Modo banca: tarefas de hoje às ${horarios.join(', ')} (todas livres para registro).`);
+  }
+
   // Limpa na ordem inversa das relações.
   await prisma.taskRecord.deleteMany();
   await prisma.scheduledTask.deleteMany();
@@ -89,7 +113,7 @@ async function main() {
 
   // 7 dias (6 passados + hoje) x 4 itens = 28 tarefas.
   const tarefas = await gerarTarefas(plan.id, addDays(new Date(), -6), new Date());
-  await criarRegistrosDemo(prisma);
+  await criarRegistrosDemo(prisma, { registrarHoje: !MODO_BANCA });
 
   const registros = await prisma.taskRecord.count();
   console.log(`Seed concluído: ${tarefas.length} tarefas e ${registros} registros de demonstração.`);

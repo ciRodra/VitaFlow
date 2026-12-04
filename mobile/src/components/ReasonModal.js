@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { colors } from '../theme/colors';
-import { REASONS } from '../constants/reasons';
+import { reasonsFor } from '../constants/reasons';
 
 // Props: visible, task, onClose, onConfirm(taskId, reason, note)
 export default function ReasonModal({ visible, task, onClose, onConfirm }) {
@@ -45,7 +45,7 @@ export default function ReasonModal({ visible, task, onClose, onConfirm }) {
           )}
 
           <View style={styles.options} accessibilityRole="radiogroup">
-            {REASONS.map((item) => {
+            {reasonsFor(task?.type).map((item) => {
               const selected = item.code === reason;
               return (
                 <View key={item.code} style={styles.optionGroup}>

@@ -25,7 +25,7 @@ call npx prisma db push >nul
 if errorlevel 1 (echo [ERRO] Falha ao preparar o banco. & popd & pause & exit /b 1)
 
 echo [3/6] Zerando os dados da demonstracao...
-call npm run seed
+call npm run seed:banca
 if errorlevel 1 (echo [ERRO] Falha no seed. & popd & pause & exit /b 1)
 popd
 

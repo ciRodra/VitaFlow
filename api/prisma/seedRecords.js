@@ -7,13 +7,13 @@
 //   await criarRegistrosDemo(prisma);
 //
 // Resultado: 6 dias passados x 4 itens = 24 tarefas -> 19 DONE, 3 NOT_DONE (com motivo), 2 sem registro.
-// Hoje: Medicamento A = DONE.
+// Hoje: Medicamento A = DONE (exceto no modo banca, em que hoje fica todo livre).
 const { today } = require('../src/utils/dates');
 
 const NOT_DONE = { 14: 'CHOSE_NOT_TO', 19: 'NO_MEDICATION', 21: 'FORGOT' }; // posição -> motivo (códigos do contrato)
 const NO_RECORD = [5, 23];
 
-async function criarRegistrosDemo(prisma) {
+async function criarRegistrosDemo(prisma, { registrarHoje = true } = {}) {
   const hoje = today();
 
   const passadas = await prisma.scheduledTask.findMany({
@@ -34,6 +34,8 @@ async function criarRegistrosDemo(prisma) {
       },
     });
   }
+
+  if (!registrarHoje) return;
 
   const medA = await prisma.scheduledTask.findFirst({
     where: { scheduledDate: hoje, careItem: { title: { contains: 'Medicamento A' } } },
