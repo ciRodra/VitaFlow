@@ -1,11 +1,4 @@
-# Ricardo Soares Hernandes — slides 4, 6 e 9 e demonstração
-
-## Slide 4 — Diferencial (~45 s)
-
-Existem bons aplicativos de lembrete, como Medisafe e MyTherapy. Mas neles o paciente precisa cadastrar tudo sozinho: cada remédio, cada dose, cada horário.
-E é justamente aí que muita gente desiste. Organizar a rotina dá trabalho, e a maioria das pessoas nem começa.
-O VitaFlow pula essa etapa. A prescrição da consulta vira a rotina automaticamente: o paciente abre o app e o dia dele já está planejado.
-Para ele, sobra só o essencial: realizar, registrar e acompanhar o próprio progresso.
+# Ricardo Soares Hernandes — slides 6 e 9 e demonstração
 
 ## Slide 6 — Modelo de negócio (~35 s)
 
