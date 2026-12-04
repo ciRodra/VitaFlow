@@ -76,7 +76,7 @@ VitaFlow/
 
 - **Login de demonstração:** acesso com uma conta fictícia já cadastrada. O aplicativo identifica em todas as telas que é uma demonstração, mostra quem está conectado e permite sair. Não há autenticação real nesta versão.
 - **Hoje:** lista as tarefas do dia geradas a partir de uma prescrição simulada, em ordem de horário, com a próxima atividade em destaque.
-- **Registro de tarefas:** cada tarefa pode ser marcada como realizada ou não realizada. Quando não é realizada, o paciente escolhe o motivo (incluindo "Prefiro não informar") e pode deixar um comentário. O aplicativo nunca presume o motivo, e o registro pode ser desfeito.
+- **Registro de tarefas:** cada tarefa pode ser marcada como realizada ou não realizada. Quando não é realizada, o paciente escolhe o motivo (incluindo "Prefiro não informar") e pode deixar um comentário. Os motivos se adaptam à tarefa: "Não consegui obter o medicamento" só aparece em medicamentos, e "Outro motivo" pede que o paciente escreva qual foi. O aplicativo nunca presume o motivo, e o registro pode ser desfeito.
 - **Origem de cada orientação:** cada tarefa mostra se veio de prescrição ou de orientação profissional, com o nome do profissional registrado. A atividade física recomendada aparece com selo e conteúdo educativo.
 - **Histórico:** mostra o que aconteceu com cada tarefa, dia a dia, com filtros de 7 dias, 30 dias e todo o período.
 - **Progresso:** um resumo simples do dia ou da semana, com os totais de cada situação. A tela **Estatísticas**, aberta a partir dele, mostra as duas taxas e um gráfico de registros por dia.
@@ -100,9 +100,11 @@ Depois de clonar o repositório (passo 1), dê dois cliques nos arquivos da past
 
 | Arquivo | O que faz |
 |---|---|
-| `iniciar-demo.bat` | Instala o que faltar, prepara o banco, cria os dados de demonstração, liga a API e o aplicativo e abre o app em uma janela no formato de celular |
-| `resetar-dados.bat` | Volta os dados de demonstração ao estado inicial, sem desligar nada (depois, atualize o app com F5) |
+| `iniciar-demo.bat` | Instala o que faltar, prepara o banco, cria os dados de demonstração no modo apresentação, liga a API e o aplicativo e abre o app em uma janela no formato de celular |
+| `resetar-dados.bat` | Volta os dados de demonstração ao estado inicial do modo apresentação, sem desligar nada (depois, atualize o app com F5) |
 | `parar-demo.bat` | Desliga a API e o aplicativo |
+
+**Modo apresentação:** os dois scripts usam `npm run seed:banca`. Nesse modo, as tarefas de hoje são marcadas a partir de cerca de uma hora depois do momento em que o script roda, de 30 em 30 minutos, e começam todas pendentes. Assim, a demonstração ao vivo pode registrar todas elas a qualquer hora do dia. Os seis dias anteriores mantêm o histórico de exemplo. Rode o script de 30 minutos a 1 hora antes de apresentar.
 
 Na primeira vez, o `iniciar-demo.bat` precisa de internet para instalar os pacotes. As janelas "VitaFlow API" e "VitaFlow App" devem ficar abertas enquanto o aplicativo estiver em uso. Em outros sistemas, ou para rodar passo a passo, siga as etapas abaixo.
 
@@ -137,6 +139,7 @@ npm run dev
 
 - `npx prisma db push` cria o banco SQLite a partir do `prisma/schema.prisma`.
 - `npm run seed` cria a paciente de demonstração, a prescrição simulada e uma semana de tarefas e registros. Como as datas são calculadas a partir do dia atual, rode o seed de novo sempre que for apresentar.
+- `npm run seed:banca` cria os mesmos dados no modo apresentação (veja "Início rápido"): as tarefas de hoje ficam com horários a partir de cerca de uma hora depois de agora e todas livres para registro.
 
 A API fica disponível em `http://localhost:3333`. Para conferir, abra `http://localhost:3333/health` no navegador.
 
@@ -214,6 +217,15 @@ O VitaFlow estava na fase de planejamento, definição da identidade visual e pr
 Desde o Checkpoint 1, o projeto passou do planejamento para um protótipo funcional. O grupo construiu o aplicativo, a API e o banco de dados, e ligou as três partes em um fluxo completo: a prescrição simulada gera as tarefas do dia, o paciente registra o que fez, os registros são salvos no banco e aparecem no Histórico e no Progresso.
 
 Nesta etapa, o grupo também definiu as regras centrais do produto, como a diferença entre "Sem registro" e "Não feito" e o cálculo das duas taxas de progresso, além de padronizar o contrato de dados entre o aplicativo e a API.
+
+### Apresentação final
+
+Para a banca, o grupo consolidou a proposta e preparou o protótipo para a demonstração ao vivo.
+
+- **Diferencial:** nos aplicativos de lembrete, o próprio paciente precisa cadastrar cada remédio, dose e horário, e é nessa etapa que muita gente desiste. No VitaFlow, a prescrição da consulta vira a rotina automaticamente: o paciente abre o aplicativo com o dia já planejado e só precisa realizar, registrar e acompanhar.
+- **Modelo de negócio:** a principal fonte de receita são hospitais, públicos e privados, que contratam o VitaFlow integrado ao sistema hospitalar. A prescrição sai do sistema do hospital para o aplicativo, e os registros do paciente voltam para a equipe. A cobrança é feita por um valor de implantação da integração e uma licença mensal. Para o paciente, o aplicativo é gratuito, sem venda de dados e sem anúncios.
+- **Ajustes no protótipo:** campo obrigatório para descrever o "Outro motivo", motivos adaptados ao tipo de tarefa, tela de Estatísticas separada do Progresso, scripts de um clique e o modo apresentação dos dados.
+- **Roteiro:** a divisão do pitch e a fala de cada integrante estão em [`docs/apresentacao/`](docs/apresentacao/).
 
 ### Próximos passos
 
